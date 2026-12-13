@@ -725,6 +725,8 @@ async function askReply(v,thread,resp,top){PVX={v,thread,resp,top};const F={titl
  return aiJson(`أنت تمثل مشاهدين حقيقيين في قسم التعليقات على يوتيوب. قيّم بصدق ولا تجامل.
 الفيديو: «${F.title}». الملخص: ${F.summary}. مدة الفيديو ${v.dur||""}.
 نص الفيديو (كما شاهده المشاهدون): ${full}
+النص الأصلي الكامل الذي كتبه صانع الفيديو:
+${v.desc||""}
 تعليقات أخرى ظهرت تحت الفيديو: ${JSON.stringify(others)}
 صاحب القناة (${S.name}) كتب الآن ${top?"تعليقاً جديداً على الفيديو":"رداً داخل نقاش"}.
 المحادثة حتى الآن: ${JSON.stringify(thread)}.
@@ -1389,6 +1391,8 @@ async function askBots(title,d,bots,blob,X){PVX={title,bots,X};const F=X.F,sc=X.
 ملخص السيناريو: ${X.scr.summary} | وفاء المحتوى بوعد العنوان (تقدير الكاتب من 0 إلى 1): ${X.promise} | جودة السيناريو من 10: ${X.quality}
 نص الفيديو كاملاً مع توقيت بداية كل مشهد:
 ${full}
+النص الأصلي الكامل الذي كتبه صانع الفيديو:
+${X.orig||""}
 البوتات: ${JSON.stringify(bots.map((b,i)=>({i,name:b.nm,type:b.type,dl:b.dl,persona:BT[b.type].d,interest:b.int})))}
 أعد JSON فقط: مصفوفة من ${bots.length} كائناً: {"i":0,"click":true,"why":"سبب بـ 8 كلمات أو أقل","react":"like|dislike|none","comment":"","replies":[]}`,blob,true)}
 async function publish(){const title=$("#title").value.trim();if(!title){toast("اكتب عنواناً أولاً");return}if(!L.length){toast("أضف عنصراً للصورة المصغرة");return}if(busy)return;busy=true;$("#pub").disabled=true;
@@ -1398,7 +1402,7 @@ async function publish(){const title=$("#title").value.trim();if(!title){toast("
   if(!SCR||!SCR.scenes||!SCR.scenes.length){msg("الذكاء الاصطناعي يكتب سيناريو الفيديو...");try{SCR=await genScript(title,idea,desc,imgsCount(),curDur().sec)}catch(e){err=ecode(e);SCR=null}}
   if(!SCR||!SCR.scenes||!SCR.scenes.length){busy=false;$("#pub").disabled=false;sim.hidden=true;if(err!="need_ai")toast("تعذّر كتابة السيناريو بالذكاء الاصطناعي ("+err+"). لم يُنشر الفيديو، حاول مرة أخرى");return}
   const tot=curDur().sec;SCR.durSec=tot;const A=analyzeAll(title,idea,desc,SCR);
-  const f=feats(title,desc),F=factsOf(title,SCR,f,desc,A),ctx=ctxFor(title,A,SCR,tot,desc),X={f,F,title,th:ctx.th,promise:SCR.promise,quality:SCR.quality,dur:tot,scr:SCR,A,ctx};
+  const f=feats(title,desc),F=factsOf(title,SCR,f,desc,A),ctx=ctxFor(title,A,SCR,tot,desc),X={f,F,title,th:ctx.th,promise:SCR.promise,quality:SCR.quality,dur:tot,scr:SCR,A,ctx,orig:($("#vdesc").value.trim()||idea)};
   msg("البوتات تشاهد عنوانك وصورتك وفيديوك...");let ai=null;const mode=isPV()?"preview":"ai";
   try{const blob=await new Promise(r=>sn.e.toBlob(r,"image/jpeg",.8));ai=await askBots(title,desc,bots,blob,X)}catch(e){ai=null;err=err||ecode(e)}
   if(!Array.isArray(ai)||!ai.some(x=>x&&typeof x.click=="boolean")){busy=false;$("#pub").disabled=false;sim.hidden=true;if(err!="need_ai")toast("تعذّر الحصول على تعليقات الذكاء الاصطناعي ("+(err||"رد غير صالح")+"). لم يُنشر الفيديو ولم تُضف تعليقات، حاول مرة أخرى");return}

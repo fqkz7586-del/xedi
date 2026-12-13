@@ -271,6 +271,50 @@ body:has(#setup:not([hidden])){background:#f0f4f9}
 
 .xver{text-align:center;font-size:11px;line-height:1.4;color:var(--muted);opacity:.75;padding:14px 12px 18px;letter-spacing:.2px}
 @media(max-width:760px){.xver{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
+
+/* ===== Xedi Beta welcome + Feedback (Google-style, same aesthetic as #setup) ===== */
+.gsu.gx{z-index:25}
+body:has(.gx:not([hidden])) .bnav{display:none!important}
+body:has(.gx:not([hidden])){background:#f0f4f9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body:has(.gx:not([hidden])){background:#131314}}
+:root[data-theme="dark"] body:has(.gx:not([hidden])){background:#131314}
+.gx .gsu-wrap{max-width:640px}
+.gx .gsu-card{display:flex;flex-direction:column;grid-template-columns:none;min-height:0;padding:36px 40px 28px}
+.gx h1{font-size:32px;line-height:40px;margin-top:10px}
+.gx-badge{display:inline-flex;align-self:flex-start;align-items:center;margin-top:24px;padding:3px 12px;border-radius:12px;font-size:12px;line-height:18px;font-weight:500;letter-spacing:.2px;background:var(--g-sel);color:var(--g-pr)}
+.gx-body{font-size:15px;line-height:24px;color:var(--g-tx2);margin:16px 0 0}
+.gx-body p{margin:0 0 10px}.gx-body p:last-child{margin:0}
+.gx .gsu-act{padding-top:28px;flex-wrap:wrap}
+.gx .gsu-act.sp{justify-content:space-between}
+.gx-lbl{font-size:14px;font-weight:500;color:var(--g-tx);margin:24px 0 10px}
+.xf-cats{display:flex;flex-wrap:wrap;gap:8px}
+.xf-cat{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:18px;border:1px solid var(--g-ol);background:transparent;color:var(--g-tx);font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s}
+.xf-cat:hover{background:var(--g-hov)}
+.xf-cat:focus-visible{outline:2px solid var(--g-pr);outline-offset:2px}
+.xf-cat.on{background:var(--g-sel);border-color:var(--g-sel);color:var(--g-pr)}
+.xf-cat.on::before{content:"✓";font-size:13px}
+.gx textarea{display:block;width:100%;min-height:140px;resize:vertical;padding:13px 15px;border:1px solid var(--g-ol);border-radius:4px;background:transparent;color:var(--g-tx);font:inherit;font-size:16px;line-height:24px;outline:0}
+.gx textarea:hover{border-color:var(--g-tx)}
+.gx textarea:focus{border:2px solid var(--g-pr);padding:12px 14px}
+.gx textarea::placeholder{color:var(--g-tx2);opacity:.8}
+.gx .gfield.ta label{top:16px;transform:none}
+.gx .gfield.ta textarea:focus+label,.gx .gfield.ta textarea:not(:placeholder-shown)+label{top:0;font-size:12px;line-height:16px}
+.gx .gfield.ta textarea:focus+label{color:var(--g-pr)}
+.xf-err{font-size:12px;line-height:16px;color:#d93025;margin:6px 16px 0}
+:root[data-theme="dark"] .xf-err,.xf-err{}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .xf-err{color:#f2b8b5}}
+:root[data-theme="dark"] .xf-err{color:#f2b8b5}
+.xf-err[hidden],.xf-done[hidden],#xfForm[hidden]{display:none}
+.gx .gfield{margin-top:16px}
+.xf-done{text-align:start}
+.xf-ok{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin-top:24px;background:rgba(24,128,56,.12);color:#188038;font-size:30px}
+.xf-done h1{margin-top:16px}
+.xf-link{display:inline-block;margin-top:14px;color:var(--g-pr);font-size:14px;font-weight:500;text-decoration:none}
+.xf-link:hover{text-decoration:underline}
+@media (max-width:600px){.gx .gsu-card{padding:24px 24px 16px}.gx h1{font-size:28px;line-height:36px}.gx .gsu-act{padding-top:24px}
+ body:has(.gx:not([hidden])){background:var(--g-card,#fff)}}
+.xver .xfb{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.xver .xfb:hover{color:var(--text)}
 </style>
 </head>
 <body>
@@ -329,6 +373,42 @@ body:has(#setup:not([hidden])){background:#f0f4f9}
   <div class="gsu-foot"><select class="lngsel" id="lngS" aria-label="Language" data-noi18n><option value="en">English</option><option value="ar">العربية</option></select><div class="gsu-links" data-noi18n><span>Xedi · <bdi dir="ltr">v0.1 Beta</bdi></span></div></div>
  </div>
 </div>
+<div id="betaW" class="gsu gx" hidden data-noi18n role="dialog" aria-modal="true" aria-labelledby="bwT">
+ <div class="gsu-wrap"><div class="gsu-card">
+  <div class="gsu-logo"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="xgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5252"/><stop offset="1" stop-color="#ff9100"/></linearGradient></defs><rect x="3" y="3" width="34" height="34" rx="11" fill="url(#xgB)"/><path d="M13.2 12.5h4.6l2.2 4 2.2-4h4.6l-4.5 7.5 4.5 7.5h-4.6l-2.2-4-2.2 4h-4.6l4.5-7.5z" fill="#fff"/></svg><b data-noi18n>Xe<span>di</span></b></div>
+  <span class="gx-badge" id="bwB"></span>
+  <h1 id="bwT"></h1>
+  <div class="gx-body" id="bwX"></div>
+  <div class="gsu-act sp"><button type="button" class="gbtn-t" id="bwFb"></button><button type="button" class="gbtn" id="bwGo"></button></div>
+ </div>
+ <div class="gsu-foot"><span></span><div class="gsu-links"><span>Xedi · <bdi dir="ltr">v0.1 Beta</bdi></span></div></div>
+ </div>
+</div>
+<div id="fbW" class="gsu gx" hidden data-noi18n role="dialog" aria-modal="true" aria-labelledby="fbT">
+ <div class="gsu-wrap"><div class="gsu-card">
+  <div class="gsu-logo"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="xgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5252"/><stop offset="1" stop-color="#ff9100"/></linearGradient></defs><rect x="3" y="3" width="34" height="34" rx="11" fill="url(#xgF)"/><path d="M13.2 12.5h4.6l2.2 4 2.2-4h4.6l-4.5 7.5 4.5 7.5h-4.6l-2.2-4-2.2 4h-4.6l4.5-7.5z" fill="#fff"/></svg><b data-noi18n>Xe<span>di</span></b></div>
+  <div id="xfForm">
+   <span class="gx-badge" id="fbB"></span>
+   <h1 id="fbT"></h1>
+   <p class="gx-body" id="fbX"></p>
+   <div class="xf-lbl gx-lbl" id="fbCL"></div>
+   <div class="xf-cats" id="fbCats" role="radiogroup"></div>
+   <div class="gfield ta" style="margin-top:20px"><textarea id="fbMsg" maxlength="4000" placeholder=" " dir="auto"></textarea><label for="fbMsg" id="fbML"></label></div>
+   <div class="xf-err" id="fbErr" hidden></div>
+   <div class="gfield"><input type="text" id="fbName" maxlength="40" placeholder=" " dir="auto" autocomplete="off"><label for="fbName" id="fbNL"></label></div>
+   <div class="gsu-act sp"><button type="button" class="gbtn-t" id="fbClose"></button><button type="button" class="gbtn" id="fbSend"></button></div>
+  </div>
+  <div class="xf-done" id="xfDone" hidden>
+   <div class="xf-ok" aria-hidden="true">✓</div>
+   <h1 id="fbDT"></h1>
+   <p class="gx-body" id="fbDX"></p>
+   <a class="xf-link" id="fbGI" href="#" target="_blank" rel="noopener" hidden></a><br id="fbGIBr" hidden><a class="xf-link" id="fbDL" href="https://github.com/fqkz7586-del/xedi/issues" target="_blank" rel="noopener"></a>
+   <div class="gsu-act"><button type="button" class="gbtn" id="fbDone"></button></div>
+  </div>
+ </div>
+ <div class="gsu-foot"><span></span><div class="gsu-links"><span>Xedi · <bdi dir="ltr">v0.1 Beta</bdi></span></div></div>
+ </div>
+</div>
 <div id="app" hidden>
 <header class="top"><div class="lg" id="lg" data-noi18n>▶ Xe<span>di</span></div><input type="text" id="q" placeholder="ابحث في فيديوهات قناتك"><button class="mk" id="mkb">+ إنشاء</button><span class="stat" id="aiSt" style="cursor:pointer"></span><span class="lngW" data-noi18n><button type="button" class="stat lngB" id="lngT" aria-label="Language / اللغة"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.4 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3zm.8 2h3a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.6C8.9 5.5 8.4 6.7 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.4-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h3a8 8 0 0 1-4.4 3.6zm1.8-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4z"/></svg><i>EN</i></button><span class="lngM" id="lngM" hidden><button type="button" data-l="en">English</button><button type="button" data-l="ar">العربية</button></span></span><span class="stat" id="tbc"></span><button class="ib" id="tbav" aria-label="قناتي"></button></header>
 <div class="shell">
@@ -375,7 +455,7 @@ body:has(#setup:not([hidden])){background:#f0f4f9}
  </section>
 </main></div></div>
 <input type="file" id="fAv" accept="image/*" hidden><input type="file" id="fBn" accept="image/*" hidden>
-<footer class="xver" id="xver" data-noi18n>Xedi · <bdi dir="ltr">v0.1 Beta</bdi></footer>
+<footer class="xver" id="xver" data-noi18n>Xedi · <bdi dir="ltr">v0.1 Beta</bdi> · <button type="button" class="xfb" id="xfb"></button></footer>
 <div id="modal" hidden></div><nav class="bnav"><button data-v="home">الرئيسية</button><button data-v="channel">قناتي</button><button data-v="studio">الأستوديو</button></nav>
 <div id="toast"></div>
 <script>
@@ -1539,6 +1619,67 @@ $("#q").oninput=()=>{if(cur=="home")renderHome();else if(cur!="channel")go("chan
 
 if(EN){FEED.forEach(f=>{f.t=TX(f.t);f.ch=TX(f.ch)});NM.length=0;NM.push(...["HypeKid","Skeptic_Sam","CuteBot","LikeKing","Gamer99","TechGranny","DislikeMaster","NerdAlert","WiseUncle","MemeLord","LoyalFan","MomentHunter","CuriousCat","DebateMe","KindViewer","BizBro","OldSchool","PixelPro","NightOwl","CoffeeAndCode","SkyWatcher","QuietMind","FastFingers","ChillVibes","StarDust","RetroRay","MapleLeaf","SunnyDays"]);const _ie=initEd;initEd=function(){_ie();L.forEach(l=>{if(l.t=="text")l.v=TX(l.v)});full()};const _tp=tpl;tpl=function(n){_tp(n);L.forEach(l=>{if(l.t=="text")l.v=TX(l.v)});full()}}
 i18nStart();
+/* ===== Xedi Beta welcome + Feedback ===== */
+const FEEDBACK_ENDPOINT=""; /* optional: FormSubmit/Web3Forms/Google Form URL for direct delivery later */
+const FEEDBACK_ISSUES="https://github.com/fqkz7586-del/xedi/issues";
+const XBT=EN?{
+ bwB:"Beta · v0.1",bwT:"Welcome to Xedi Beta",
+ bwP:["Xedi is currently in Beta and still under development, so you may notice some bugs or things that aren't perfect yet.",
+      "We welcome any opinion, criticism, bug report, or suggestion for improvements. The developers read every message and use it to improve the game."],
+ bwFb:"Send feedback",bwGo:"Start playing",
+ fbB:"Beta · v0.1",fbT:"Send feedback",fbX:"Tell us about a problem, an idea for improvement, or your honest opinion. Criticism is welcome.",
+ fbCL:"What kind of feedback is this?",cats:[["bug","Bug / Problem"],["idea","Improvement / Suggestion"],["opinion","Opinion / Criticism"]],
+ fbML:"Your message",fbNL:"Channel name (optional)",fbReq:"Please write your message first.",fbClose:"Close",fbSend:"Send",
+ fbDT:"Thank you!",fbDXG:"Your feedback was saved and a GitHub page opened with your message ready. If you have a GitHub account, press “Submit new issue” there to send it to the developers.",
+ fbDXE:"Your feedback was sent to the developers.",fbGI:"Open your prepared GitHub message",fbDL:"Developer feedback page",fbDone:"Done",foot:"Feedback & problems",ver:"v0.1 Beta"
+}:{
+ bwB:"نسخة بيتا · v0.1",bwT:"أهلاً بك في Xedi (نسخة بيتا)",
+ bwP:["Xedi حالياً في نسخة بيتا (Beta) ولا يزال قيد التطوير، لذلك قد تلاحظ بعض الأخطاء أو الأشياء غير المكتملة.",
+      "نرحب بأي رأي أو انتقاد أو بلاغ عن مشكلة أو اقتراح للتحسين. يطّلع المطوّرون على كل رسالة ويستخدمونها لتحسين اللعبة."],
+ bwFb:"إرسال ملاحظة أو مشكلة",bwGo:"ابدأ اللعب",
+ fbB:"نسخة بيتا · v0.1",fbT:"الملاحظات والمشاكل",fbX:"أخبرنا عن مشكلة واجهتك، أو فكرة لتحسين اللعبة، أو رأيك الصريح. الانتقاد مرحّب به.",
+ fbCL:"ما نوع ملاحظتك؟",cats:[["bug","مشكلة أو خطأ"],["idea","اقتراح تحسين"],["opinion","رأي أو انتقاد"]],
+ fbML:"رسالتك",fbNL:"اسم القناة (اختياري)",fbReq:"اكتب رسالتك أولاً من فضلك.",fbClose:"إغلاق",fbSend:"إرسال",
+ fbDT:"شكراً لك!",fbDXG:"تم حفظ ملاحظتك، وفُتحت صفحة GitHub ورسالتك جاهزة فيها. إذا كان عندك حساب GitHub اضغط «Submit new issue» هناك لإرسالها للمطوّرين.",
+ fbDXE:"تم إرسال ملاحظتك إلى المطوّرين.",fbGI:"افتح رسالتك الجاهزة في GitHub",fbDL:"صفحة ملاحظات المطوّرين",fbDone:"تم",foot:"ملاحظات ومشاكل",ver:"v0.1 Beta"
+};
+const BETA_K="xedi_beta_seen_v1",FB_K="xedi_feedback_log";
+function betaSeen(){try{return localStorage.getItem(BETA_K)=="1"}catch(e){return false}}
+function betaMark(){try{localStorage.setItem(BETA_K,"1")}catch(e){}}
+function betaShow(){const w=$("#betaW");$("#bwB").textContent=XBT.bwB;$("#bwT").textContent=XBT.bwT;$("#bwX").innerHTML=XBT.bwP.map(p=>"<p>"+esc(p)+"</p>").join("");
+ $("#bwFb").textContent=XBT.bwFb;$("#bwGo").textContent=XBT.bwGo;w.hidden=false;w.scrollTop=0;try{$("#bwGo").focus({preventScroll:true})}catch(e){}}
+function betaMaybe(){if(!betaSeen()&&$("#setup").hidden&&!$("#app").hidden)betaShow()}
+function betaHide(){betaMark();$("#betaW").hidden=true}
+let XF={cat:"bug",from:null};
+function fbRenderCats(){$("#fbCats").innerHTML=XBT.cats.map(([k,t])=>'<button type="button" class="xf-cat'+(XF.cat==k?" on":"")+'" role="radio" aria-checked="'+(XF.cat==k)+'" data-c="'+k+'">'+esc(t)+'</button>').join("");
+ $("#fbCats").querySelectorAll(".xf-cat").forEach(b=>b.onclick=()=>{XF.cat=b.dataset.c;fbRenderCats();const n=$('#fbCats [data-c="'+XF.cat+'"]');if(n)n.focus()})}
+function fbOpen(){$("#betaW").hidden=true;const w=$("#fbW");XF.from=document.activeElement;
+ $("#fbB").textContent=XBT.fbB;$("#fbT").textContent=XBT.fbT;$("#fbX").textContent=XBT.fbX;$("#fbCL").textContent=XBT.fbCL;
+ $("#fbML").textContent=XBT.fbML;$("#fbNL").textContent=XBT.fbNL;$("#fbClose").textContent=XBT.fbClose;$("#fbSend").textContent=XBT.fbSend;
+ $("#fbCats").setAttribute("aria-label",XBT.fbCL);fbRenderCats();$("#fbErr").hidden=true;
+ if(!$("#fbName").value&&S&&S.name)$("#fbName").value=S.name;
+ $("#xfForm").hidden=false;$("#xfDone").hidden=true;w.hidden=false;w.scrollTop=0;try{$("#fbMsg").focus({preventScroll:true})}catch(e){}}
+function fbClose(){$("#fbW").hidden=true;try{if(XF.from&&XF.from.focus)XF.from.focus({preventScroll:true})}catch(e){}}
+function fbLog(e){let a=[];try{a=JSON.parse(localStorage.getItem(FB_K)||"[]");if(!Array.isArray(a))a=[]}catch(x){}a.push(e);try{localStorage.setItem(FB_K,JSON.stringify(a.slice(-200)))}catch(x){}}
+function fbIssueURL(e){const cat=XBT.cats.find(c=>c[0]==e.cat),en={bug:"Bug / Problem",idea:"Improvement / Suggestion",opinion:"Opinion / Criticism"}[e.cat];
+ const title="[Xedi Feedback] "+en+(e.name?" — "+e.name:"");
+ const body=["**Category:** "+en+" / "+({"bug":"مشكلة أو خطأ","idea":"اقتراح تحسين","opinion":"رأي أو انتقاد"}[e.cat]),"**Channel:** "+(e.name||"-"),"**Version:** v0.1 Beta","**Language:** "+(EN?"English":"Arabic"),"**Date:** "+e.at,"","**Message:**","",e.msg].join("\n");
+ return FEEDBACK_ISSUES+"/new?title="+encodeURIComponent(title)+"&body="+encodeURIComponent(body)}
+function fbSend(){const msg=$("#fbMsg").value.trim();if(!msg){$("#fbErr").textContent=XBT.fbReq;$("#fbErr").hidden=false;$("#fbMsg").focus();return}
+ const e={cat:XF.cat,msg,name:$("#fbName").value.trim(),ver:XBT.ver,lang:LANG,at:new Date().toISOString(),via:FEEDBACK_ENDPOINT?"endpoint":"github"};
+ fbLog(e);
+ if(FEEDBACK_ENDPOINT){try{fetch(FEEDBACK_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(e)}).catch(()=>{})}catch(x){}}
+ else{try{window.open(fbIssueURL(e),"_blank","noopener")}catch(x){}}
+ $("#fbMsg").value="";$("#xfForm").hidden=true;$("#xfDone").hidden=false;
+ $("#fbDT").textContent=XBT.fbDT;$("#fbDX").textContent=FEEDBACK_ENDPOINT?XBT.fbDXE:XBT.fbDXG;$("#fbGI").hidden=$("#fbGIBr").hidden=!!FEEDBACK_ENDPOINT;if(!FEEDBACK_ENDPOINT){$("#fbGI").href=fbIssueURL(e);$("#fbGI").textContent=XBT.fbGI}$("#fbDL").textContent=XBT.fbDL;$("#fbDone").textContent=XBT.fbDone;
+ try{$("#fbDone").focus({preventScroll:true})}catch(e){}}
+(()=>{const f=$("#xfb");if(f){f.textContent=XBT.foot;f.onclick=fbOpen}
+ $("#bwGo").onclick=()=>{betaHide()};
+ $("#bwFb").onclick=()=>{betaMark();fbOpen()};
+ $("#fbClose").onclick=fbClose;$("#fbSend").onclick=fbSend;$("#fbDone").onclick=fbClose;
+ $("#fbMsg").oninput=()=>{$("#fbErr").hidden=true};
+ document.addEventListener("keydown",ev=>{if(ev.key=="Escape"&&!$("#fbW").hidden)fbClose()});
+ const _st=start;start=function(){_st();betaMaybe()}})();
 $("#aiSt").onclick=openAISettings;aiChip();loadState().then(d=>{if(d){normState(d);start();setTimeout(fileNotice,500)}else{$("#setup").hidden=false;sdRestore()}}).catch(e=>{console.error(e);$("#setup").hidden=false});
 </script>
 </body>

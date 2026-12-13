@@ -937,9 +937,28 @@ function closeModal(){const m=$("#modal");m.hidden=true;m.innerHTML=""}
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("#modal").hidden)closeModal()});
 
 /* ===== إعدادات الذكاء الاصطناعي: Puter.js افتراضياً + مفاتيح API اختيارية (لا يوجد بديل محلي مزيف) ===== */
-const AIP={puter:{n:"Puter.js (مجاني للجميع - بدون مفتاح API)",model:"gemini-2.5-flash"},local:{n:"وضع المعاينة المحلي (للتجربة فقط)",model:""},gemini:{n:"Google Gemini",url:"https://generativelanguage.googleapis.com/v1beta",model:"gemini-2.0-flash"},groq:{n:"Groq",url:"https://api.groq.com/openai/v1/chat/completions",model:"llama-3.3-70b-versatile"},xai:{n:"xAI (Grok)",url:"https://api.x.ai/v1/chat/completions",model:"grok-3-mini"},openai:{n:"OpenAI",url:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini"},custom:{n:"مخصص (متوافق مع OpenAI)",url:"",model:""}};
+const AIP={puter:{n:"Puter.js (مجاني للجميع - بدون مفتاح API)",model:"gemini-2.5-flash"},local:{n:"وضع المعاينة المحلي (للتجربة فقط)",model:""},gemini:{n:"Google Gemini",url:"https://generativelanguage.googleapis.com/v1beta",model:"gemini-3.6-flash"},groq:{n:"Groq",url:"https://api.groq.com/openai/v1/chat/completions",model:"openai/gpt-oss-120b"},xai:{n:"xAI (Grok)",url:"https://api.x.ai/v1/chat/completions",model:"grok-4.3"},openai:{n:"OpenAI",url:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini"},custom:{n:"مخصص (متوافق مع OpenAI)",url:"",model:""}};
 const PUTER_MODELS=["default","gemini-2.5-flash","gpt-4o-mini","claude-sonnet-4","x-ai/grok-3-mini"];
-let AIC=(()=>{try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return{}}})();
+/* ===== تصحيح إعدادات الذكاء: نماذج متقاعدة، مزوّد لا يطابق المفتاح، نموذج من مزوّد آخر ===== */
+const AI_FB={gemini:["gemini-3.6-flash","gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"],groq:["openai/gpt-oss-120b","openai/gpt-oss-20b","qwen/qwen3.8-27b"],xai:["grok-4.3","grok-4.7"],openai:["gpt-4o-mini","gpt-6-luna"]};
+const AI_OLD={gemini:/^(gemini-(1\.|2\.0|2\.5-flash$|2\.5-flash-preview|2\.5-pro|pro$)|gemini-pro)/i,groq:/^(llama-3\.[13]-|llama3-|qwen\/qwen3-32b|qwen\/qwen3\.6|meta-llama\/llama-4-scout|deepseek-r1-distill|gemma2-)/i,xai:/^grok-(2|3|beta|vision-beta|4$|4-latest|4-0709)/i,openai:/^(gpt-3\.5|gpt-4$|gpt-4-turbo|gpt-4-0)/i};
+function keyProv(k){k=String(k||"").trim();if(/^gsk_/.test(k))return"groq";if(/^xai-/.test(k))return"xai";if(/^AIza/.test(k))return"gemini";if(/^sk-/.test(k))return"openai";return""}
+function modelOwner(m){m=String(m||"").trim().replace(/^models\//,"");
+  if(/^(gemini|gemma)/i.test(m))return"gemini";if(/^grok/i.test(m))return"xai";if(/^(llama|meta-llama|qwen|moonshotai|canopylabs)/i.test(m))return"groq";
+  if(/^openai\//i.test(m))return"groq";if(/^(gpt-|o[134](-|$)|chatgpt)/i.test(m))return"openai";return""}
+function fixAIC(c){if(!c||typeof c!="object")return{};if(!c.prov||c.prov=="puter"||c.prov=="local"||!AIP[c.prov])return c;
+  const o={...c};c={...c};let ch=false;c.key=String(c.key||"").trim();const m0=c.model;c.model=String(c.model||"").trim().replace(/^models\//,"");if(c.model!==m0)ch=true;
+  if(c.prov!="custom"){const kp=keyProv(c.key);if(kp&&kp!=c.prov){c.prov=kp;c.model=AIP[kp].model;ch=true}
+    const own=modelOwner(c.model);
+    if(!c.model||(own&&own!=c.prov&&!(c.prov=="groq"&&own=="openai"&&/^openai\//i.test(c.model)))||(AI_OLD[c.prov]&&AI_OLD[c.prov].test(c.model))||PUTER_MODELS.includes(c.model)&&c.prov!="gemini"&&c.model!=AIP[c.prov].model){c.model=AIP[c.prov].model;ch=true}
+    if(c.prov=="gemini"&&!/^gemini|^gemma/i.test(c.model)){c.model=AIP.gemini.model;ch=true}
+    if(c.url&&c.prov!="custom"){delete c.url}}
+  if(ch){try{localStorage.setItem(AIK,JSON.stringify(c))}catch(e){}}
+  return c}
+function aiErrBody(status,txt){let msg="";try{const j=JSON.parse(txt);const e=j&&(j.error||j);msg=(e&&(typeof e=="string"?e:e.message||e.error))||""}catch(e){msg=String(txt||"").replace(/<[^>]*>/g," ")}
+  msg=String(msg||"").replace(/\s+/g," ").trim().slice(0,160);return{code:"http_"+status,status,hint:msg,body:String(txt||"").slice(0,600)}}
+function modelGone(e){if(!e)return false;const t=String(e.hint||"")+" "+String(e.body||"");return e.status==404||((e.status==400||e.status==403)&&/model/i.test(t)&&/not found|does not exist|decommission|deprecat|no longer|not supported|unavailable|retired|unknown model/i.test(t))}
+let AIC=fixAIC((()=>{try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return{}}})());
 const keyOn=()=>!!(AIC.prov&&AIC.prov!="puter"&&AIC.prov!="local"&&AIP[AIC.prov]&&AIC.model&&(AIC.prov=="custom"?AIC.url:AIC.key));
 const curProv=()=>isPV()?"local":keyOn()?AIC.prov:"puter";
 const aiOn=()=>isPV()||keyOn()||puterHas();
@@ -970,16 +989,21 @@ async function callPuter(prompt,blob){if(!puterHas())throw{code:"puter_unavailab
       const resp=await withTO(Promise.resolve(puter.ai.chat(...args)),120000),t=puterText(resp);if(t&&t.trim())return t;last={code:"empty_response"}}
     catch(e){last=e;const c=String(errCode(e)).toLowerCase();if(/auth|sign|login|cancel|closed|popup|unauthori/.test(c))break}}
   throw{code:String(errCode(last)).slice(0,80)}}
-async function callLLM(prompt,blob){if(!keyOn())return callPuter(prompt,blob);const c=AIC,P=AIP[c.prov];let b64=null;if(blob){try{b64=await blobB64(blob)}catch(e){}}
-  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),80000);
-  try{let r,j;
-    if(c.prov=="gemini"){const url=P.url+"/models/"+encodeURIComponent(c.model)+":generateContent?key="+encodeURIComponent(c.key),parts=[{text:prompt}];if(b64)parts.push({inline_data:{mime_type:"image/jpeg",data:b64}});
-      r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{temperature:.95}}),signal:ctl.signal});
-      if(!r.ok)throw{code:"http_"+r.status,hint:(await r.text()).slice(0,120)};j=await r.json();return(j.candidates&&j.candidates[0]&&j.candidates[0].content.parts||[]).map(p=>p.text||"").join("")}
-    let url=c.prov=="custom"?c.url.trim():P.url;if(c.prov=="custom"&&!/\/chat\/completions\/?$/.test(url))url=url.replace(/\/+$/,"")+"/chat/completions";
+async function callLLMOnce(c,prompt,b64,ctl){const P=AIP[c.prov];let r,j;
+    if(c.prov=="gemini"){const url=P.url+"/models/"+encodeURIComponent(String(c.model).replace(/^models\//,""))+":generateContent",parts=[{text:prompt}];if(b64)parts.push({inline_data:{mime_type:"image/jpeg",data:b64}});
+      r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{temperature:.95}}),signal:ctl.signal});
+      if(!r.ok)throw aiErrBody(r.status,await r.text());j=await r.json();return(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||"").join("")}
+    let url=c.prov=="custom"?String(c.url||"").trim():P.url;if(c.prov=="custom"&&!/\/chat\/completions\/?$/.test(url))url=url.replace(/\/+$/,"")+"/chat/completions";
     const content=b64?[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+b64}}]:prompt,h={"Content-Type":"application/json"};if(c.key)h.Authorization="Bearer "+c.key;
     r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify({model:c.model,temperature:.95,messages:[{role:"system",content:"أجب بـ JSON صالح فقط بدون أي شرح أو علامات."},{role:"user",content}]}),signal:ctl.signal});
-    if(!r.ok)throw{code:"http_"+r.status,hint:(await r.text()).slice(0,120)};j=await r.json();return j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||""}
+    if(!r.ok)throw aiErrBody(r.status,await r.text());j=await r.json();const m=j.choices&&j.choices[0]&&j.choices[0].message;return m&&(typeof m.content=="string"?m.content:Array.isArray(m.content)?m.content.map(x=>x&&x.text||"").join(""):"")||""}
+async function callLLM(prompt,blob){if(!keyOn())return callPuter(prompt,blob);let b64=null;if(blob){try{b64=await blobB64(blob)}catch(e){}}
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),80000);
+  try{const fixed=fixAIC(AIC);if(fixed!==AIC&&JSON.stringify(fixed)!=JSON.stringify(AIC)){AIC=fixed}else AIC=fixed;
+    try{return await callLLMOnce(AIC,prompt,b64,ctl)}
+    catch(e){const fb=AI_FB[AIC.prov];if(!fb||!modelGone(e))throw e;
+      let last=e;for(const m of fb){if(m==AIC.model)continue;try{const t=await callLLMOnce({...AIC,model:m},prompt,b64,ctl);AIC={...AIC,model:m};try{localStorage.setItem(AIK,JSON.stringify(AIC))}catch(_){}return t}catch(e2){last=e2;if(!modelGone(e2))throw e2}}
+      throw last}}
   finally{clearTimeout(to)}}
 /* يتأكد أن هناك ذكاءً حقيقياً متاحاً، وإلا يعرض رسالة واضحة ويعيد false */
 async function ensureAI(){if(isPV()||keyOn())return true;
@@ -996,7 +1020,7 @@ async function aiJson(prompt,blob,arr){if(isPV()){await sleep(300);return EN?dee
   catch(e){if(e&&e.name=="AbortError")e={code:"timeout"};if(!e||!e.code)e={code:String(errCode(e)).slice(0,60)};aiChip(false,e);throw e}}
 function aiChip(ok,e){if(ok!=null){AIS.ok=ok;AIS.err=ok?"":ecode(e)}const c=$("#aiSt");if(!c)return;c.title="إعدادات الذكاء الاصطناعي";
   if(isPV()){c.textContent="الذكاء: معاينة محلية · بدون ذكاء";c.style.color="";return}
-  if(keyOn()){c.textContent=AIS.ok===false?"الذكاء: "+aiName()+" خطأ ("+AIS.err+")":"الذكاء: "+aiName()+(AIS.ok?" (متصل)":" (جاهز)");c.style.color=AIS.ok===false?"#c62828":"";return}
+  if(keyOn()){const nm=aiName(),tx=AIS.ok===false?" خطأ ("+AIS.err+")":(AIS.ok?" (متصل)":" (جاهز)");const snm={gemini:"Gemini",groq:"Groq",xai:"xAI",openai:"OpenAI",custom:"مخصص"}[AIC.prov]||nm,mob=window.innerWidth<=760;c.innerHTML="الذكاء: "+(AIC.prov=="custom"?esc(mob?snm:nm):"<bdi dir=\"ltr\">"+esc(mob?snm:nm)+"</bdi>")+(mob?"":esc(tx));c.title="إعدادات الذكاء الاصطناعي · "+nm+" · "+(AIC.model||"")+(AIS.ok===false?" · "+AIS.err:AIS.ok?" · متصل":"");c.style.color=AIS.ok===false?"#c62828":"";return}
   c.textContent="الذكاء: Puter.js"+(puterHas()?"":puterFile()?" (يحتاج فتح الصفحة عبر http)":" (غير محمّل)");c.style.color=puterHas()?"":"#c62828";
   if(puterHas())puterSigned().then(s=>{if(!keyOn()&&$("#aiSt"))$("#aiSt").textContent="الذكاء: Puter.js "+(s?"(مسجّل الدخول)":"(يحتاج تسجيل دخول)")})}
 async function puterLoginUI(st){if(!puterHas()||!puter.auth||!puter.auth.signIn){st.className="aist er";st.textContent="Puter.js غير محمّل. تحقق من الاتصال بالإنترنت.";return}
@@ -1016,10 +1040,10 @@ function openAISettings(){const sel=curProv(),o=Object.keys(AIP).map(k=>'<option
     const pst=()=>{const el=$("#ptSt");if(!el)return;if(!puterHas()){el.textContent=puterFile()?"الحالة: Puter لا يعمل مع فتح الملف مباشرة (file://). افتح الصفحة عبر http/https أو استخدم مفتاح API":"الحالة: Puter.js غير محمّل (تحقق من الإنترنت)";return}puterSigned().then(s=>{const e2=$("#ptSt");if(e2)e2.textContent=s?"الحالة: مسجّل الدخول إلى Puter ✓":"الحالة: غير مسجّل الدخول"})};pst();
     $("#ptIn").onclick=()=>puterLoginUI($("#ptSt"));
     const rd=()=>{const p=$("#aiP").value;if(p=="local")return{prov:"local"};return p=="puter"?{prov:"puter",model:$("#ptM").value}:{prov:p,key:$("#aiK").value.trim(),model:$("#aiM").value.trim(),url:$("#aiU").value.trim()}};
-    const store=c=>{AIC=c;try{localStorage.setItem(AIK,JSON.stringify(c))}catch(e){}};
+    const store=c=>{AIC=fixAIC(c);try{localStorage.setItem(AIK,JSON.stringify(AIC))}catch(e){}};
     $("#aiSv").onclick=()=>{const c=rd();if(c.prov!="puter"&&c.prov!="local"&&!(c.model&&(c.prov=="custom"?c.url:c.key))){toast("أدخل مفتاح API والموديل، أو اختر Puter.js");return}store(c);AIS={ok:null,err:""};aiChip();closeModal();toast("تم حفظ إعدادات "+AIP[c.prov].n)};
     $("#aiCl").onclick=closeModal;
-    $("#aiTs").onclick=async()=>{const c=rd(),old=AIC;AIC=c;$("#aiTS").className="aist";$("#aiTS").textContent="جارٍ الاختبار...";
+    $("#aiTs").onclick=async()=>{const c=fixAIC(rd()),old=AIC;AIC=c;$("#aiTS").className="aist";$("#aiTS").textContent="جارٍ الاختبار...";
       try{if(c.prov=="local"){$("#aiTS").className="aist ok";$("#aiTS").textContent="وضع المعاينة لا يحتاج اتصالاً (نصوص تجريبية بدون ذكاء)";AIC=old;return}if(c.prov=="puter"&&!(await puterSigned())){$("#aiTS").className="aist er";$("#aiTS").textContent=puterHas()?"سجّل دخول Puter أولاً بالزر أعلاه":"Puter.js غير محمّل";AIC=old;return}
         if(c.prov!="puter"&&!(c.model&&(c.prov=="custom"?c.url:c.key))){$("#aiTS").className="aist er";$("#aiTS").textContent="أدخل المفتاح والموديل";AIC=old;return}
         const r=await aiJson('أعد JSON فقط بهذا الشكل: {"ok":true,"msg":"مرحبا"}');$("#aiTS").className="aist ok";$("#aiTS").textContent="الاتصال ناجح"+(r&&r.msg?": "+String(r.msg).slice(0,40):"")}
@@ -1486,7 +1510,7 @@ function sdFinish(){const n=$("#cname").value.trim();if(!n){sdStep(1);toast("ا�
  else{c={prov:$("#sP").value,key:$("#sK").value.trim(),model:$("#sM").value.trim(),url:$("#sU").value.trim()};
   if(c.prov=="custom"&&!c.url){toast("أدخل رابط الخادم");$("#sU").focus();return}
   if(!c.model||(c.prov!="custom"&&!c.key)){toast("أدخل المفتاح والموديل");($("#sK").value.trim()?$("#sM"):$("#sK")).focus();return}}
- AIC=c;try{localStorage.setItem(AIK,JSON.stringify(c))}catch(e){}AIS={ok:null,err:""};
+ AIC=fixAIC(c);try{localStorage.setItem(AIK,JSON.stringify(AIC))}catch(e){}AIS={ok:null,err:""};
  try{sessionStorage.removeItem("xedi_sd")}catch(e){}
  mkChannel(n)}
 function sdSave(){try{sessionStorage.setItem("xedi_sd",JSON.stringify({step:SD.step,opt:SD.opt,touched:SD.touched||0,name:$("#cname").value,hue:pickHue,av:pickAv,pm:$("#sPM").value,p:$("#sP").value,k:$("#sK").value,m:$("#sM").value,u:$("#sU").value}))}catch(e){}}

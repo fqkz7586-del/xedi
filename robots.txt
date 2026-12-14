@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://fqkz7586-del.github.io/xedi/sitemap.xml

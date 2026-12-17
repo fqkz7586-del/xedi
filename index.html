@@ -939,8 +939,8 @@ async function botRespond(v,ci){const c=v.comments[ci];if(c.typing)return;c.typi
  let out=null,fail=null;try{out=await askReply(v,thread,resp,!!c.mine)}catch(e){fail=e}
  if(!Array.isArray(out)||!out.length){c.typing=false;renderComments();if(!fail||fail.code!="need_ai")toast("تعذّر الحصول على ردود الذكاء الاصطناعي ("+ecode(fail||{code:"رد فارغ"})+"). لم تُضف ردود.");return}
  await sleep(900+Math.random()*1300);const F={flaws:[]};
- out.slice(0,3).forEach((o,k)=>{const r=resp[o.from];if(!r||!o.text||!guardOK(o.text,F))return;const to=k==0?S.handle:(o.to&&o.to!="creator"&&o.to!=r.nm?o.to:S.handle);c.rep.push({nm:r.nm,type:r.type,text:String(o.text).slice(0,160),likes:Math.floor(Math.random()*5),age:0,to,pv:isPV()?1:0})});
- c.typing=false;save();renderComments()}
+ const before=c.rep.length;out.slice(0,3).forEach((o,k)=>{if(!o||typeof o!="object")return;let fi=o.from;if(typeof fi=="string"&&/^\d+$/.test(fi.trim()))fi=+fi.trim();let r=Number.isInteger(fi)?resp[fi]:null;if(!r&&typeof o.from=="string")r=resp.find(x=>x.nm==o.from.replace(/^@/,"").trim());if(!r&&typeof o.name=="string")r=resp.find(x=>x.nm==o.name.replace(/^@/,"").trim());if(!r)r=resp[k]||resp[0];if(!r||!o.text||!guardOK(o.text,F))return;const to=k==0?S.handle:(o.to&&o.to!="creator"&&o.to!=r.nm?o.to:S.handle);c.rep.push({nm:r.nm,type:r.type,text:String(o.text).slice(0,160),likes:Math.floor(Math.random()*5),age:0,to,pv:isPV()?1:0})});
+ c.typing=false;save();renderComments();if(c.rep.length==before)toast("تعذّر الحصول على ردود الذكاء الاصطناعي (رد غير صالح). لم تُضف ردود.")}
 $("#v-watch").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;if(playerAct(a,b,e))return;const v=S.vids.find(x=>x.id==watchId),i=+b.dataset.i;if(!v)return;
  if(a=="open")go("watch",+b.dataset.id);else if(a=="copen")go("cwatch",b.dataset.id);
  else if(a=="sub"){b.classList.toggle("on");b.innerHTML=b.classList.contains("on")?ic("bell")+" مشترك":"اشترك"}
@@ -1014,7 +1014,7 @@ function flush(){if(!S||!S.name)return;if(idbOK){saving=saving.then(()=>idbReq("
 function save(){clearTimeout(saveT);saveT=setTimeout(flush,150)}
 addEventListener("pagehide",()=>{clearTimeout(saveT);flush()});document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(saveT);flush()}});
 function normState(d){S=d;S.day=S.day||1;S.mod=S.mod||{lvl:"basic",words:"",links:false,hidden:[]};S.mod.hidden=S.mod.hidden||[];S.trust=S.trust||1;S.bn=S.bn||{a:"#1d2433",b:"#3a2a5a"};S.own=S.own||[];S.vids=S.vids||[];
-  S.vids.forEach(v=>{v.fresh=false;v.comments=v.comments||[];v.held=v.held||[];v.why=v.why||[];v.comments.forEach(c=>{c.rep=c.rep||[]});if(!v.scenes||!v.scenes.length){const tx=String(v.desc||v.t||v.t),ps=tx.split(/(?<=[.!؟?])\s+/).map(x=>x.trim()).filter(Boolean);v.scenes=(ps.length?ps:[tx]).slice(0,40).map(x=>({narr:x,screen:"",bg:"studio",sec:Math.max(4,Math.round(x.split(/\s+/).length*60/130)),img:null}));v.summary=v.summary||v.t}if(!v.dur)v.dur=fmtT(totalDur(v))})}
+  S.vids.forEach(v=>{v.fresh=false;v.comments=v.comments||[];v.held=v.held||[];v.why=v.why||[];v.comments.forEach(c=>{c.rep=c.rep||[];delete c.typing});if(!v.scenes||!v.scenes.length){const tx=String(v.desc||v.t||v.t),ps=tx.split(/(?<=[.!؟?])\s+/).map(x=>x.trim()).filter(Boolean);v.scenes=(ps.length?ps:[tx]).slice(0,40).map(x=>({narr:x,screen:"",bg:"studio",sec:Math.max(4,Math.round(x.split(/\s+/).length*60/130)),img:null}));v.summary=v.summary||v.t}if(!v.dur)v.dur=fmtT(totalDur(v))})}
 async function loadState(){IDB=await idbOpen();idbOK=!!IDB;let d=null;
   if(idbOK){try{d=await idbReq("readonly",st=>st.get("state"))}catch(e){idbOK=false}}
   if(!(d&&d.name)){d=null;for(const k of [KEY2,KEY]){try{const x=JSON.parse(localStorage.getItem(k)||"null");if(x&&x.name&&x.bn){d=x;break}}catch(e){}}}

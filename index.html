@@ -1056,8 +1056,26 @@ const puterHas=()=>!puterFile()&&!!(window.puter&&window.puter.ai&&typeof window
 async function puterSigned(){try{if(!puterHas()||!puter.auth||typeof puter.auth.isSignedIn!="function")return false;return !!(await withTO(Promise.resolve(puter.auth.isSignedIn()),6000))}catch(e){return false}}
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(b)})}
 function blobURL(b){if(typeof b=="string")return Promise.resolve(b);return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsDataURL(b)})}
-function extractJSON(t){t=String(t||"").trim();const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f)t=f[1].trim();
-  try{return JSON.parse(t)}catch(e){}const a=t.search(/[\[{]/);if(a<0)throw{code:"bad_json"};const z=t.lastIndexOf(t[a]=="["?"]":"}");try{return JSON.parse(t.slice(a,z+1))}catch(e){throw{code:"bad_json"}}}
+function jsonRepair(s){let o="",inS=false,esc=false;for(let i=0;i<s.length;i++){const ch=s[i];
+  if(inS){if(esc){o+=ch;esc=false;continue}if(ch=="\\"){o+=ch;esc=true;continue}
+    if(ch=='"'){let j=i+1;while(j<s.length&&/\s/.test(s[j]))j++;const nx=s[j];if(nx===undefined||nx==","||nx=="}"||nx=="]"||nx==":"){inS=false;o+=ch}else o+='\\"';continue}
+    if(ch=="\n"){o+="\\n";continue}if(ch=="\r"){o+="\\r";continue}if(ch=="\t"){o+="\\t";continue}o+=ch;continue}
+  if(ch=='"'){inS=true;o+=ch;continue}
+  if(ch==","){let j=i+1;while(j<s.length&&/\s/.test(s[j]))j++;if(s[j]=="}"||s[j]=="]")continue}
+  o+=ch}
+ return o}
+function jsonSlice(t,a){let depth=0,inS=false,esc=false;for(let i=a;i<t.length;i++){const ch=t[i];
+  if(inS){if(esc)esc=false;else if(ch=="\\")esc=true;else if(ch=='"')inS=false;continue}
+  if(ch=='"'){inS=true;continue}if(ch=="["||ch=="{")depth++;else if(ch=="]"||ch=="}"){depth--;if(depth==0)return t.slice(a,i+1)}}return t.slice(a)}
+function jsonTry(s){if(s==null)return undefined;try{return JSON.parse(s)}catch(e){}try{return JSON.parse(jsonRepair(s))}catch(e){}return undefined}
+function extractJSON(t){t=String(t||"").trim();
+  t=t.replace(/<(think|thinking|reasoning)>[\s\S]*?<\/\1>/gi,"").replace(/^\s*<\/?(think|thinking|reasoning)>\s*/i,"").trim();
+  const f=t.match(/```(?:json|JSON|js)?\s*([\s\S]*?)```/);if(f)t=f[1].trim();else t=t.replace(/^```(?:json|JSON)?\s*/,"").trim();
+  let r=jsonTry(t);if(r!==undefined)return r;
+  const starts=[];for(let i=0;i<t.length;i++){if(t[i]=="["||t[i]=="{")starts.push(i);if(starts.length>40)break}
+  const found=[];for(const a of starts){const s=jsonSlice(t,a),v=jsonTry(s);if(v!==undefined&&v&&typeof v=="object"){found.push({a,v});break}}
+  if(found.length){const objs=found.filter(x=>!Array.isArray(x.v)).map(x=>x.v);if(objs.length>1&&objs.every(x=>typeof x.text=="string"))return objs;return found[0].v}
+  throw{code:"bad_json"}}
 /* استخراج النص من كل صيغ رد puter.ai.chat */
 function puterText(r,d){d=d||0;if(r==null||d>6)return"";if(typeof r=="string")return r;
   if(Array.isArray(r)){if(r.length&&r.every(x=>x&&typeof x=="object"&&x.content==null&&x.message==null&&!(typeof x.text=="string"&&Object.keys(x).every(k=>k=="text"||k=="type"))))return JSON.stringify(r);return r.map(x=>typeof x=="string"?x:puterText(x,d+1)).join("")}
@@ -1104,7 +1122,10 @@ function needAI(why){toast("يلزم ذكاء اصطناعي حقيقي: سجّ�
       st.className="aist";st.textContent="جارٍ فتح نافذة تسجيل الدخول...";try{await puter.auth.signIn();if(await puterSigned()){closeModal();aiChip();toast("تم تسجيل الدخول إلى Puter. أعد المحاولة الآن")}else{st.className="aist er";st.textContent="لم يكتمل تسجيل الدخول."}}catch(e){st.className="aist er";st.textContent="أُلغي تسجيل الدخول أو فشل. يمكنك إدخال مفتاح API بدلاً منه."}}})}
 async function aiJson(prompt,blob,arr){if(isPV()){await sleep(300);return EN?deepTX(pvDemo(prompt,arr)):pvDemo(prompt,arr)}if(EN)prompt+=AI_EN;if(!(await ensureAI()))throw{code:"need_ai"};
   try{let t;try{t=await callLLM(prompt,blob)}catch(e){if(blob)t=await callLLM(prompt,null);else throw e}
-    let r=extractJSON(t);if(arr&&r&&!Array.isArray(r))r=Object.values(r).find(Array.isArray)||null;aiChip(true);return r}
+    let r;try{r=extractJSON(t)}catch(e){if(!e||e.code!="bad_json")throw e;
+      try{t=await callLLM(prompt+"\n\nIMPORTANT: Your previous answer was not valid JSON. Reply again with ONLY valid JSON, no markdown, no code fences, no explanation, no thinking text.",null)}catch(e2){throw e}
+      r=extractJSON(t)}
+    if(arr&&r&&!Array.isArray(r)){const w=Object.values(r).find(Array.isArray);r=w||(typeof r.text=="string"?[r]:null)}aiChip(true);return r}
   catch(e){if(e&&e.name=="AbortError")e={code:"timeout"};if(!e||!e.code)e={code:String(errCode(e)).slice(0,60)};aiChip(false,e);throw e}}
 function aiChip(ok,e){if(ok!=null){AIS.ok=ok;AIS.err=ok?"":ecode(e)}const c=$("#aiSt");if(!c)return;c.title="إعدادات الذكاء الاصطناعي";
   if(isPV()){c.textContent="الذكاء: معاينة محلية · بدون ذكاء";c.style.color="";return}
